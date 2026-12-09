@@ -208,6 +208,40 @@ class MorphTabNavigationManagerBehavior(MorphKeyPressBehavior):
     property. When the tab key is pressed, focus will move to the next 
     widget in the same group.
 
+    Examples
+    --------
+    Here is an example of how to use the 
+    :class:`MorphTabNavigationManagerBehavior` in combination with
+    :class:`MorphTabNavigableBehavior`:
+
+    ```python
+    from morphui.app import MorphApp
+    from morphui.uix.behaviors import (
+        MorphTabNavigableBehavior,
+        MorphTabNavigationManagerBehavior,)
+    from morphui.uix.boxlayout import MorphBoxLayout
+    from morphui.uix.dropdown import MorphDropdownFilterFieldOutlined
+
+    class View(
+        MorphTabNavigationManagerBehavior,
+        MorphBoxLayout):
+
+        def __init__(self, **kwargs):
+            super().__init__(
+                MorphDropdownFilterFieldOutlined(
+                    tab_manager=self,
+                    tab_group='tab_group_1'),
+                MorphDropdownFilterFieldOutlined(
+                    tab_manager=self,
+                    tab_group='tab_group_1'),
+                **kwargs)
+
+    class MyApp(MorphApp):
+        def build(self):
+            self.view = View()
+            return self.view
+    ```
+
     Notes
     -----
     Use this class only once in your widget hierarchy to manage tab
@@ -335,8 +369,11 @@ class MorphTabNavigationManagerBehavior(MorphKeyPressBehavior):
             return
 
         if self.index_last_focus >= 0:
-            self.tab_widgets[self.index_last_focus].focus = False
-
+            last_widget = self.tab_widgets[self.index_last_focus]
+            last_widget.focus = False
+            if hasattr(last_widget, 'picker_menu'):
+                last_widget.picker_menu.dismiss()
+            
         self.tab_widgets[self.index_next_focus].focus = True
 
 
@@ -347,6 +384,49 @@ class MorphTabNavigableBehavior(EventDispatcher):
     Widgets can be assigned to tab groups by setting their `tab_group` 
     property. When the tab key is pressed, focus will move to the next 
     widget in the same group.
+
+    Examples
+    --------
+    Here is an example of how to use the 
+    :class:`MorphTabNavigationManagerBehavior` in combination with
+    :class:`MorphTabNavigableBehavior`:
+
+    ```python
+    from morphui.app import MorphApp
+    from morphui.uix.behaviors import (
+        MorphTabNavigableBehavior,
+        MorphTabNavigationManagerBehavior,)
+    from morphui.uix.boxlayout import MorphBoxLayout
+    from morphui.uix.dropdown import MorphDropdownFilterFieldOutlined
+
+    class View(
+        MorphTabNavigationManagerBehavior,
+        MorphBoxLayout):
+
+        def __init__(self, **kwargs):
+            super().__init__(
+                MorphDropdownFilterFieldOutlined(
+                    tab_manager=self,
+                    tab_group='tab_group_1'),
+                MorphDropdownFilterFieldOutlined(
+                    tab_manager=self,
+                    tab_group='tab_group_1'),
+                **kwargs)
+
+    class MyApp(MorphApp):
+        def build(self):
+            self.view = View()
+            return self.view
+    ```
+
+    Note
+    ----
+    This class does not handle the actual key press events. It only
+    provides the behavior for managing focus between widgets in tab
+    provides the behavior for managing focus between widgets in tab
+    groups. The actual key press handling should be implemented once in 
+    the root widget. Pass the root widget instance to this behavior via 
+    the `tab_manager` property.
     """
 
     focus: bool = BooleanProperty(False)
@@ -380,14 +460,19 @@ class MorphTabNavigableBehavior(EventDispatcher):
     :attr:`tab_group` is a :class:`~kivy.properties.StringProperty` and
     defaults to None."""
 
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
+    def __init__(
+            self,
+            *args,
+            tab_manager:MorphTabNavigationManagerBehavior | None, 
+            **kwargs) -> None:
+        super().__init__(*args, tab_manager=tab_manager, **kwargs)
         self.bind(
+            tab_manager=self._register_tab_group,
             tab_group=self._register_tab_group,
             focus=self._sync_focus_to_manager,)
         if hasattr(self, 'text'):
             self.bind(text=self._remove_tab_characters)
-        self._register_tab_group(self, self.tab_group)
+        self._register_tab_group()
         self._sync_focus_to_manager()
 
     def _remove_tab_characters(
@@ -408,10 +493,7 @@ class MorphTabNavigableBehavior(EventDispatcher):
             Clock.schedule_once(
                 lambda dt: setattr(self, 'text', cleaned_text), 0)
     
-    def _register_tab_group(
-            self,
-            instance: Any,
-            tab_group: str | None) -> None:
+    def _register_tab_group(self, *args) -> None:
         """Register or unregister the widget in the tab manager's
         tab widgets dictionary based on the `tab_group` property.
 
@@ -430,15 +512,17 @@ class MorphTabNavigableBehavior(EventDispatcher):
         if not self.tab_manager:
             return
         
-        for group, widgets in self.tab_manager._tab_widgets.items():
+        for _, widgets in self.tab_manager._tab_widgets.items():
             if self in widgets:
                 widgets.remove(self)
         
-        if tab_group is not None:
-            if tab_group not in self.tab_manager._tab_widgets:
-                self.tab_manager._tab_widgets[tab_group] = []
-            if self not in self.tab_manager._tab_widgets[tab_group]:
-                self.tab_manager._tab_widgets[tab_group].append(self)
+        if self.tab_group is None:
+            return
+
+        if self.tab_group not in self.tab_manager._tab_widgets:
+            self.tab_manager._tab_widgets[self.tab_group] = []
+        if self not in self.tab_manager._tab_widgets[self.tab_group]:
+            self.tab_manager._tab_widgets[self.tab_group].append(self)
 
     def _sync_focus_to_manager(self, *args) -> None:
         """Sync the widget's focus state with the tab manager.
