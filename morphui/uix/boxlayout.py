@@ -115,8 +115,7 @@ class MorphBoxLayout(
     
     default_config: dict[str, Any] = dict(
         orientation='horizontal',
-        theme_color_bindings=dict(
-            normal_surface_color='transparent_color',))
+        theme_style='transparent',)
     """Initialize the MorphBoxLayout with the provided configuration."""
     
     def __init__(self, *widgets, **kwargs) -> None:
@@ -177,8 +176,7 @@ class MorphElevationBoxLayout(
 
     default_config: dict[str, Any] = dict(
         orientation='horizontal',
-        theme_color_bindings=dict(
-            normal_surface_color='surface_container_color',),
+        theme_style='surface_container',
         elevation=2,)
     """Initialize the MorphElevationBoxLayout with the provided
     configuration."""

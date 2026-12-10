@@ -969,16 +969,7 @@ class MorphTextField(
     and is read-only."""
 
     default_config = dict(
-        theme_color_bindings=dict(
-            normal_surface_color='surface_color',
-            normal_border_color='outline_color',
-            error_border_color='error_color',
-            focus_border_color='primary_color',
-            disabled_border_color='outline_variant_color',
-            normal_content_color='content_surface_color',
-            error_content_color='error_color',
-            disabled_content_color='outline_variant_color',
-            selected_text_color='secondary_color',),
+        theme_style='input',
         size_hint_y=None,)
     """Default configuration values for MorphTextField.
 
@@ -1028,12 +1019,13 @@ class MorphTextField(
             self.default_config.copy()
             | {k: v() for k, v in child_widgets.items()  if k not in kwargs}
             | kwargs)
-        _bindings = config.get('theme_color_bindings') or {}
+        _bindings = (
+            self.theme_style_mappings.get(config.get('theme_style', ''), {})
+            | (config.get('theme_color_bindings') or {}))
         color_bindings = {p: c  for p, c in _bindings.items() if 'content' in p}
         self._text_input = MorphTextInput(
-            theme_color_bindings=dict(
-                normal_surface_color='transparent_color',
-                **color_bindings),
+            theme_style='transparent',
+            theme_color_bindings=color_bindings,
             size_hint=(None, None),
             auto_height=True)
         super().__init__(**config)

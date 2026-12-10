@@ -2840,6 +2840,26 @@ class TestMorphColorThemeBehavior:
                 assert widget.effective_color_bindings[property_name] == theme_color
 
     @patch('morphui.app.MorphApp._theme_manager')
+    def test_clearing_theme_style_removes_style_bindings(
+            self, mock_app_theme_manager):
+        mock_app_theme_manager.configure_mock(**{
+            'primary_container_color': [1.0, 0.8, 0.8, 1.0],
+            'content_primary_container_color': [0.5, 0.0, 0.0, 1.0],
+            'primary_color': [1.0, 0.0, 0.0, 1.0],
+            'transparent_color': [0.0, 0.0, 0.0, 0.0],
+            'outline_color': [0.5, 0.5, 0.5, 1.0],
+        })
+
+        with patch.object(self.TestWidget, 'dispatch'):
+            widget = self.TestWidget(theme_style='primary')
+            assert widget.effective_color_bindings
+
+            widget.theme_style = ''
+
+            assert widget._theme_style_color_bindings == {}
+            assert widget.effective_color_bindings == {}
+
+    @patch('morphui.app.MorphApp._theme_manager')
     def test_explicit_property_setting(self, mock_app_theme_manager):
         """Test setting explicit properties that won't follow theme changes."""
         # Configure the mock

@@ -339,8 +339,7 @@ class MorphDatePickerCalendarView(
     default_config: dict[str, Any] = dict(
         orientation='vertical',
         auto_size=(True, True),
-        theme_color_bindings=dict(
-            normal_surface_color='transparent_color',),)
+        theme_style='transparent',)
 
     def __init__(self, **kwargs) -> None:
         self._updating_buttons = False
@@ -537,8 +536,7 @@ class MorphDockedDatePickerMenu(
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_surface_color='surface_container_color',),
+        theme_style='surface_container',
         orientation='vertical',
         size_hint=(None, None),
         padding=dp(4),
@@ -549,11 +547,9 @@ class MorphDockedDatePickerMenu(
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         kw_header_button = dict(
+            theme_style='interactive',
             theme_color_bindings=dict(
-                normal_surface_color='transparent_color',
-                normal_content_color='content_surface_color',
-                disabled_content_color='outline_color',
-                hovered_content_color='inverse_surface_color',),
+                disabled_content_color='outline_color',),
             auto_size=(True, True),
             disabled_state_opacity=0.0,
             round_sides=True,)

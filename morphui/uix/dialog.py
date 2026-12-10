@@ -160,8 +160,7 @@ class MorphDialog(
 
     default_config = (
         MorphElevationBoxLayout.default_config.copy() | dict(
-        theme_color_bindings={
-            'normal_surface_color': 'surface_container_highest_color',},
+        theme_style='surface_container_highest',
         orientation='vertical',
         radius=dp(12),
         spacing=dp(8),

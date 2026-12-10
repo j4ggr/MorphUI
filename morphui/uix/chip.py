@@ -129,10 +129,7 @@ class MorphChip(
     """
 
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_surface_color='transparent_color',
-            normal_content_color='content_surface_color',
-            normal_border_color='outline_variant_color',),
+        theme_style='outlined',
         leading_scale_enabled=True,
         trailing_scale_enabled=True,
         orientation='horizontal',

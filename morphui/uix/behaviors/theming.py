@@ -325,7 +325,7 @@ class MorphColorThemeBehavior(BaseThemeBehavior):
         :attr:`theme_color_bindings` with any bindings defined by the
         current :attr:`theme_style`, giving precedence to explicit
         :attr:`theme_color_bindings`. When both define the same widget
-        property, the values from :attr:`theme_style` have priority.
+        property, the custom binding has priority.
         
         Properties in :attr:`explicit_color_properties` are excluded from
         the effective bindings, ensuring that explicitly set colors
@@ -562,7 +562,9 @@ class MorphColorThemeBehavior(BaseThemeBehavior):
         if style_name in self.theme_style_mappings:
             self._theme_style_color_bindings = self.theme_style_mappings[
                 style_name].copy()
-        elif style_name:
+        elif style_name == '':
+            self._theme_style_color_bindings = {}
+        else:
             warnings.warn(
                 f"Unknown theme_style '{style_name}', ignoring",
                 UserWarning)

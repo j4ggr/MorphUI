@@ -105,10 +105,7 @@ class MorphListItemFlat(
 
     default_config: dict[str, Any] = (
         MorphIconLabelIconContainer.default_config.copy() | dict(
-            theme_color_bindings={
-                'normal_surface_color': 'transparent_color',
-                'normal_overlay_edge_color': 'outline_color',
-                'normal_content_color': 'content_surface_color',},
+            theme_style='list_item',
             overlay_edge_width=dp(0.5),
             visible_edges=['bottom'],
             auto_size=(False, False),
@@ -221,10 +218,7 @@ class MorphListItem(
 
     default_config: dict[str, Any] = (
         MorphIconLabelIconContainer.default_config.copy() | dict(
-        theme_color_bindings={
-            'normal_surface_color': 'transparent_color',
-            'normal_overlay_edge_color': 'outline_color',
-            'normal_content_color': 'content_surface_color',},
+        theme_style='list_item',
         overlay_edge_width=dp(0.5),
         visible_edges=['bottom'],
         auto_size=(False, True),
@@ -342,8 +336,7 @@ class MorphListLayout(
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings={
-            'normal_surface_color': 'transparent_color',},
+        theme_style='transparent',
         orientation='vertical',
         auto_size=(False, True),
         size_hint_x=1,)

@@ -33,6 +33,19 @@ class _Theme_:
             'disabled_content_color': 'outline_color',
             'disabled_border_color': 'outline_variant_color',}
         return {
+            'transparent': {
+                'normal_surface_color': 'transparent_color',},
+
+            'content': {
+                'normal_content_color': 'content_surface_color',},
+
+            'content_variant': {
+                'normal_content_color': 'content_surface_variant_color',},
+
+            'content_outline': {
+                'normal_content_color': 'content_surface_color',
+                'normal_overlay_edge_color': 'outline_variant_color',},
+
             'primary': {
                 'normal_surface_color': 'primary_container_color',
                 'normal_content_color': 'content_primary_container_color',
@@ -54,6 +67,18 @@ class _Theme_:
             'surface': {
                 'normal_surface_color': 'surface_color',},
 
+            'surface_container_low': {
+                'normal_surface_color': 'surface_container_low_color',},
+
+            'surface_container': {
+                'normal_surface_color': 'surface_container_color',},
+
+            'surface_container_high': {
+                'normal_surface_color': 'surface_container_high_color',},
+
+            'surface_container_highest': {
+                'normal_surface_color': 'surface_container_highest_color',},
+
             'container': {
                 'normal_surface_color': 'surface_container_high_color',
                 'normal_content_color': 'content_surface_color',
@@ -62,6 +87,42 @@ class _Theme_:
                 **disabled,},
 
             'disabled': disabled,
+
+            'interactive': {
+                'normal_surface_color': 'transparent_color',
+                'normal_content_color': 'content_surface_color',
+                'hovered_content_color': 'inverse_surface_color',
+                'disabled_content_color': 'content_surface_variant_color',},
+
+            'outlined': {
+                'normal_surface_color': 'transparent_color',
+                'normal_content_color': 'content_surface_color',
+                'normal_border_color': 'outline_variant_color',},
+
+            'list_item': {
+                'normal_surface_color': 'transparent_color',
+                'normal_content_color': 'content_surface_color',
+                'normal_overlay_edge_color': 'outline_variant_color',},
+
+            'input': {
+                'normal_surface_color': 'surface_color',
+                'normal_border_color': 'outline_color',
+                'error_border_color': 'error_color',
+                'focus_border_color': 'primary_color',
+                'disabled_border_color': 'outline_variant_color',
+                'normal_content_color': 'content_surface_color',
+                'error_content_color': 'error_color',
+                'disabled_content_color': 'outline_variant_color',
+                'selected_text_color': 'secondary_color',},
+
+            'input_label': {
+                'normal_content_color': 'content_surface_color',
+                'focus_content_color': 'primary_color',
+                'error_content_color': 'error_color',},
+
+            'input_supporting': {
+                'normal_content_color': 'content_surface_color',
+                'error_content_color': 'error_color',},
 
             'error': {
                 'error_surface_color': 'error_color',

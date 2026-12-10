@@ -146,8 +146,7 @@ class MorphSimpleLabel(
     """
 
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_content_color='content_surface_color',),
+        theme_style='content',
         typography_role='Label',
         typography_size='medium',
         typography_weight='Regular',
@@ -207,8 +206,7 @@ MyApp().run()
     """
 
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_content_color='content_surface_color',),
+        theme_style='content',
         font_name='MaterialIcons',
         typography_role='Label',
         typography_size='large',
@@ -273,9 +271,9 @@ class MorphLabel(
     """
 
     default_config: dict[str, Any] = dict(
+        theme_style='surface',
         theme_color_bindings=dict(
-            normal_content_color='content_surface_color',
-            normal_surface_color='surface_color',),
+            normal_content_color='content_surface_color',),
         typography_role='Label',
         typography_size='medium',
         typography_weight='Regular',
@@ -346,8 +344,8 @@ class MorphIconLabel(
     """
 
     default_config: dict[str, Any] = dict(
+        theme_style='content_variant',
         theme_color_bindings=dict(
-            normal_content_color='content_surface_variant_color',
             normal_surface_color='transparent_color',),
         font_name='MaterialIcons',
         typography_role='Label',
@@ -547,10 +545,7 @@ class MorphTextFieldHeadingLabel(MorphSimpleLabel):
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_content_color='content_surface_color',
-            focus_content_color='primary_color',
-            error_content_color='error_color',),
+        theme_style='input_label',
         typography_role='Label',
         typography_size='medium',
         typography_weight='Regular',
@@ -611,9 +606,7 @@ class MorphTextFieldSupportingLabel(MorphSimpleLabel):
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_content_color='content_surface_color',
-            error_content_color='error_color',),
+        theme_style='input_supporting',
         typography_role='Label',
         typography_size='small',
         typography_weight='Regular',
@@ -653,9 +646,7 @@ class MorphTextFieldTertiaryLabel(MorphSimpleLabel):
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_content_color='content_surface_color',
-            error_content_color='error_color',),
+        theme_style='input_supporting',
         typography_role='Label',
         typography_size='small',
         typography_weight='Regular',
@@ -705,10 +696,7 @@ class MorphTextFieldLeadingIconLabel(MorphSimpleIconLabel):
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_content_color='content_surface_color',
-            focus_content_color='primary_color',
-            error_content_color='error_color',),
+        theme_style='input_label',
         font_name=MorphSimpleIconLabel.default_config['font_name'],
         typography_role=MorphSimpleIconLabel.default_config['typography_role'],
         typography_size=MorphSimpleIconLabel.default_config['typography_size'],

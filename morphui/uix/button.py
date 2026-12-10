@@ -97,11 +97,7 @@ class MorphSimpleIconButton(
     """
 
     default_config: dict[str, Any] = dict(
-        theme_color_bindings={
-            'normal_surface_color': 'transparent_color',
-            'normal_content_color': 'content_surface_color',
-            'hovered_content_color': 'inverse_surface_color',
-            'disabled_content_color': 'content_surface_variant_color',},
+        theme_style='interactive',
         typography_role=MorphIconLabel.default_config['typography_role'],
         typography_size=MorphIconLabel.default_config['typography_size'],
         font_name=MorphIconLabel.default_config['font_name'],
@@ -568,9 +564,8 @@ class MorphDatePickerDayButton(
     default_config: dict[str, Any] = dict(
         halign='center',
         valign='center',
+        theme_style='outlined',
         theme_color_bindings={
-            'normal_surface_color': 'transparent_color',
-            'normal_content_color': 'content_surface_color',
             'normal_border_color': 'transparent_color',
             'active_surface_color': 'primary_container_color',
             'active_content_color': 'content_primary_container_color',

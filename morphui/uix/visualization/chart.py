@@ -87,8 +87,7 @@ class MorphChartToolbarMenu(
     """Toolbar menu container for MorphChartCard.
     """
     default_config: dict[str, Any] = dict(
-        theme_color_bindings={
-            'normal_surface_color': 'transparent_color',},
+        theme_style='transparent',
         orientation='vertical',
         auto_size=True,
         spacing=dp(4),
@@ -437,8 +436,7 @@ class MorphChart(MorphFloatLayout):
     """
 
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_surface_color='transparent_color',),
+        theme_style='transparent',
         size_hint=(1, 1),)
     """Default configuration for the MorphChart."""
 

@@ -295,8 +295,7 @@ class MorphDropdownMenu(
     """
     
     default_config: dict[str, Any] = dict(
-            theme_color_bindings=dict(
-                normal_surface_color='surface_container_highest_color',),
+            theme_style='surface_container_highest',
             size_lower_bound=(150, 100),
             size_hint=(None, None),
             radius=[0, 0, dp(8), dp(8)],
@@ -961,8 +960,7 @@ class MorphDropdownMultiselect(
     def __init__(self, **kwargs) -> None:
         if '_options_container' not in kwargs:
             kwargs['_options_container'] = MorphStackLayout(
-                theme_color_bindings=dict(
-                    normal_surface_color='transparent_color',),
+                theme_style='transparent',
                 orientation='lr-tb',
                 spacing=dp(4),
                 auto_size=(False, True),

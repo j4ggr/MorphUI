@@ -26,9 +26,7 @@ class MorphDataViewHeaderLabel(BaseDataViewLabel): # TODO: maybe adding HoverEnh
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_content_color='content_surface_color',
-            normal_overlay_edge_color='outline_color',),
+        theme_style='content_outline',
         typography_role='Label',
         typography_size='medium',
         typography_weight='Regular',
@@ -51,8 +49,7 @@ class MorphDataViewHeaderLayout(MorphRecycleBoxLayout):
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings={
-            'normal_surface_color': 'surface_container_high_color'},
+        theme_style='surface_container_high',
         orientation='horizontal',
         auto_size=(True, False),
         size_hint_y=None,

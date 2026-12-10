@@ -75,8 +75,7 @@ class MorphDataViewNavigationPageLabel(MorphSimpleLabel):
     """
     
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_content_color='content_surface_color',),
+        theme_style='content',
         typography_role='Label',
         typography_size='medium',
         typography_weight='Regular',
@@ -130,9 +129,7 @@ class MorphDataViewNavigation(
         auto_size=(False, True),
         spacing=dp(0),
         padding=dp(0),
-        theme_color_bindings={
-            'normal_surface_color': 'transparent_color',  
-        },)
+        theme_style='transparent',)
     """Default configuration for the MorphDataViewNavigation."""
 
     def __init__(self, **kwargs) -> None:

@@ -84,8 +84,7 @@ class MorphTooltip(
     """
 
     default_config: dict[str, Any] = dict(
-        theme_color_bindings=dict(
-            normal_surface_color='surface_container_highest_color',),
+        theme_style='surface_container_highest',
         menu_caller_spacing=dp(8),
         orientation='vertical',
         padding=[dp(8), dp(4)],
