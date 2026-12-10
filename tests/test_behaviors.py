@@ -2123,14 +2123,14 @@ class TestMorphTabNavigableBehavior:
 
     def test_initialization(self):
         """Test basic initialization of MorphTabNavigableBehavior."""
-        widget = self.TestWidget()
+        widget = self.TestWidget(tab_manager=None)
         assert widget.focus is False
         assert widget.tab_manager is None
         assert widget.tab_group is None
 
     def test_focus_property(self):
         """Test the focus property."""
-        widget = self.TestWidget()
+        widget = self.TestWidget(tab_manager=None)
         
         widget.focus = True
         assert widget.focus is True
@@ -2140,14 +2140,14 @@ class TestMorphTabNavigableBehavior:
 
     def test_tab_manager_property(self):
         """Test the tab_manager property."""
-        widget = self.TestWidget()
+        widget = self.TestWidget(tab_manager=None)
         
         widget.tab_manager = self.manager
         assert widget.tab_manager is self.manager
 
     def test_tab_group_registration(self):
         """Test tab group registration with manager."""
-        widget = self.TestWidget()
+        widget = self.TestWidget(tab_manager=None)
         widget.tab_manager = self.manager
         
         # Test setting tab group
@@ -2158,9 +2158,9 @@ class TestMorphTabNavigableBehavior:
 
     def test_tab_group_multiple_widgets(self):
         """Test multiple widgets in same tab group."""
-        widget1 = self.TestWidget()
-        widget2 = self.TestWidget()
-        widget3 = self.TestWidget()
+        widget1 = self.TestWidget(tab_manager=None)
+        widget2 = self.TestWidget(tab_manager=None)
+        widget3 = self.TestWidget(tab_manager=None)
         
         widget1.tab_manager = self.manager
         widget2.tab_manager = self.manager
@@ -2178,7 +2178,7 @@ class TestMorphTabNavigableBehavior:
 
     def test_tab_group_move_to_different_group(self):
         """Test moving widget to different group."""
-        widget = self.TestWidget()
+        widget = self.TestWidget(tab_manager=None)
         widget.tab_manager = self.manager
         
         # Set initial group
@@ -2192,7 +2192,7 @@ class TestMorphTabNavigableBehavior:
 
     def test_tab_group_remove_from_groups(self):
         """Test removing widget from groups."""
-        widget = self.TestWidget()
+        widget = self.TestWidget(tab_manager=None)
         widget.tab_manager = self.manager
         
         widget.tab_group = "form1"
@@ -2204,8 +2204,8 @@ class TestMorphTabNavigableBehavior:
 
     def test_sync_focus_to_manager(self):
         """Test syncing focus state with manager."""
-        widget1 = self.TestWidget()
-        widget2 = self.TestWidget()
+        widget1 = self.TestWidget(tab_manager=None)
+        widget2 = self.TestWidget(tab_manager=None)
         
         widget1.tab_manager = self.manager
         widget2.tab_manager = self.manager
@@ -2237,7 +2237,7 @@ class TestMorphTabNavigableBehavior:
             from kivy.properties import StringProperty
             text = StringProperty('')
         
-        widget = TextWidget()
+        widget = TextWidget(tab_manager=None)
         widget.tab_manager = self.manager
         
         # Set text with tab character
@@ -2251,7 +2251,7 @@ class TestMorphTabNavigableBehavior:
 
     def test_no_manager_registration(self):
         """Test that registration doesn't happen without manager."""
-        widget = self.TestWidget()
+        widget = self.TestWidget(tab_manager=None)
         
         # Set tab_group without manager - should not raise error
         widget.tab_group = "form1"

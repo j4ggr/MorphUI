@@ -388,10 +388,10 @@ def test_optional_field_with_empty_text(validator):
     validator.required = False
     validator.validator = 'email'
     
-    # Empty text in optional field should fail email validation
-    # (empty string doesn't match email pattern)
-    assert not validator.validate('')
+    assert not validator.validate('invalid')
     assert validator.error
+    assert validator.validate('')
+    assert not validator.error
 
 
 # MorphTextField._update_layout width-enforcement tests

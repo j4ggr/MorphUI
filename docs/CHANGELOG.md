@@ -14,6 +14,26 @@ __Types of changes__:
 - _Fixed_ for any bug fixes.
 - _Security_ in case of vulnerabilities.
 
+## [0.19.0] - 2026-12-10
+
+### Added
+
+- Added reusable theme styles for content, surfaces, interactive controls, list items, and text fields, and applied them to widget defaults.
+- Added `clear()` to text fields, dropdown selections, multiselect dropdowns, and docked date picker fields; added `select_all()` to multiselect dropdowns.
+
+### Changed
+
+- `MorphTabNavigableBehavior` now requires the keyword argument `tab_manager` during construction; pass a manager or `None`.
+- Changed several default borders and dividers to use `outline_variant_color` rather than `outline_color`.
+- Optional text fields now accept empty input even when a validator is configured.
+- Widget defaults now use shared `theme_style` presets instead of some explicit `theme_color_bindings`; custom bindings take precedence over preset bindings.
+
+### Fixed
+
+- Fixed an infinite text field layout loop when a parent layout controls the field's width.
+- Updated tab group registration when a manager is assigned and dismiss date picker menus when tabbing away.
+- Fixed clearing `theme_style` leaving the previous style's bindings active.
+
 ## [0.18.0] - 2026-11-26
 
 ### Added
