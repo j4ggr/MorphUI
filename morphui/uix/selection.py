@@ -205,7 +205,7 @@ class MorphSwitch(
         theme_color_bindings=dict(
             normal_surface_color='surface_dim_color',
             active_surface_color='primary_color',
-            normal_border_color='outline_color',
+            normal_border_color='outline_variant_color',
             active_border_color='primary_color',),
         round_sides=True,
         size_hint=(None, None),

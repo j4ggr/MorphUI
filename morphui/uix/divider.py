@@ -72,12 +72,12 @@ class MorphDivider(
 
     default_config: dict[str, Any] = dict(
         theme_color_bindings=dict(
-            normal_surface_color='outline_color'))
+            normal_surface_color='outline_variant_color'))
     """Default configuration values for MorphDivider.
 
     Provides standard appearance and behavior settings:
     - `theme_color_bindings`: Maps the `surface_color` to the
-        `outline_color` from the theme for consistent styling.
+        `outline_variant_color` from the theme for consistent styling.
     """
 
     def __init__(self, **kwargs) -> None:

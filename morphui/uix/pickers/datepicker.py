@@ -549,7 +549,7 @@ class MorphDockedDatePickerMenu(
         kw_header_button = dict(
             theme_style='interactive',
             theme_color_bindings=dict(
-                disabled_content_color='outline_color',),
+                disabled_content_color='outline_variant_color',),
             auto_size=(True, True),
             disabled_state_opacity=0.0,
             round_sides=True,)
@@ -1104,6 +1104,11 @@ class MorphDockedDatePickerField(MorphTextField):
             self.focus = True
         else:
             self.picker_menu.dismiss()
+
+    def clear(self) -> None:
+        """Clear the text and selected dates."""
+        self.calendar_view.clear_selection()
+        super().clear()
 
 
 class MorphDockedDatePickerFieldOutlined(

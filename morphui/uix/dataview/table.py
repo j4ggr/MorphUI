@@ -35,7 +35,7 @@ class TopLeftCorner(
         overlay_edge_width=dp(0.5),
         theme_color_bindings={
             'normal_surface_color': 'transparent_color',
-            'normal_overlay_edge_color': 'outline_color'},)
+            'normal_overlay_edge_color': 'outline_variant_color'},)
     
     def __init__(self, **kwargs) -> None:
         config = self.default_config.copy() | kwargs

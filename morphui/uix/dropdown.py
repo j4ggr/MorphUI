@@ -457,6 +457,11 @@ class MorphDropdownSelect(
         """Toggle the dropdown menu when the button is released."""
         self.dropdown_menu.toggle()
 
+    def clear(self) -> None:
+        """Clear the selected dropdown label."""
+        self.label_widget.text = ''
+        self._label_text = ''
+
     def on_item_release(
             self,
             item: Any,
@@ -1055,13 +1060,23 @@ class MorphDropdownMultiselect(
         """Handle the release event of the trailing widget.
 
         This method is called when the trailing widget (typically an
-        icon button) is released. """
+        icon button) is released."""
         if self.active:
-            self._options_container.clear_widgets()
-            self._options_container.add_widget(self._text_input)
+            self.clear()
         else:
-            for item in self.dropdown_menu.items:
-                self.add_selected_option(item['label_text'])
+            self.select_all()
+
+    def clear(self) -> None:
+        """Clear the selected options and the text input."""
+        super().clear()
+        self._options_container.clear_widgets()
+        self._options_container.add_widget(self._text_input)
+        self._update_chips()
+
+    def select_all(self) -> None:
+        """Select all available options in the dropdown."""
+        for item in self.dropdown_menu.items:
+            self.add_selected_option(item['label_text'])
 
     def on_enter_press(self, *args) -> None:
         """Handle the event when the user presses Enter in the text 

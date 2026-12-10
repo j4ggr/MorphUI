@@ -31,7 +31,7 @@ class _Theme_:
         disabled = {
             'disabled_surface_color': 'transparent_color',
             'disabled_content_color': 'outline_color',
-            'disabled_border_color': 'outline_variant_color',}
+            'disabled_border_color': 'outline_color',}
         return {
             'transparent': {
                 'normal_surface_color': 'transparent_color',},
@@ -82,7 +82,7 @@ class _Theme_:
             'container': {
                 'normal_surface_color': 'surface_container_high_color',
                 'normal_content_color': 'content_surface_color',
-                'normal_border_color': 'outline_color',
+                'normal_border_color': 'outline_variant_color',
                 'hovered_content_color': 'inverse_surface_color',
                 **disabled,},
 
@@ -106,7 +106,7 @@ class _Theme_:
 
             'input': {
                 'normal_surface_color': 'surface_color',
-                'normal_border_color': 'outline_color',
+                'normal_border_color': 'outline_variant_color',
                 'error_border_color': 'error_color',
                 'focus_border_color': 'primary_color',
                 'disabled_border_color': 'outline_variant_color',
@@ -131,8 +131,8 @@ class _Theme_:
 
             'outline': {
                 'normal_surface_color': 'surface_color',
-                'normal_border_color': 'outline_color',
-                'disabled_border_color': 'outline_variant_color',},}
+                'normal_border_color': 'outline_variant_color',
+                'disabled_border_color': 'outline_color',},}
 THEME = _Theme_()
 """Container for theme-related constants."""
 

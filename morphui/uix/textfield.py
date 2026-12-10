@@ -340,10 +340,15 @@ class MorphTextValidator(EventDispatcher):
             True if the text is valid according to the current settings,
             False otherwise.
         """
-        if self.required and not text:
-            self.error = True
-            self.error_type = 'required'
-            return False
+        if not text:
+            if self.required:
+                self.error = True
+                self.error_type = 'required'
+                return False
+            else:
+                self.error = False
+                self.error_type = NO_ERROR
+                return True
         
         if self.max_text_length > 0 and len(text) > self.max_text_length:
             self.error = True
@@ -1430,6 +1435,10 @@ class MorphTextField(
         """
         self.validate(self.text)
         self._update_tertiary_text(self, self.max_text_length)
+
+    def clear(self) -> None:
+        """Clear the text field content."""
+        self.text = ''
 
 
 class MorphTextFieldOutlined(
