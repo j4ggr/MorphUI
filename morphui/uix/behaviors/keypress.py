@@ -269,19 +269,13 @@ class MorphTabNavigationManagerBehavior(MorphKeyPressBehavior):
     """Store the index of the last focus widget."""
 
     def _get_index_last_focus(self) -> int:
-        """Get the index of the last focus widget for the current tab 
-        group. This will be -1 if no widget in the current tab group has
-        focus."""
-        index = self._index_last_focus.get(self.current_tab_group, None)
-        if index is None:
-            for i, w in enumerate(self.tab_widgets):
-                if getattr(w, 'focus', False):
-                    index = i
-                    self._index_last_focus[self.current_tab_group] = index
-                    break
-            else:
-                index = -1
-        return max(index, len(self.tab_widgets) - 1)
+        """Return the focused index or the last recorded valid index."""
+        widgets = self.tab_widgets
+        for i, widget in enumerate(widgets):
+            if getattr(widget, 'focus', False):
+                return i
+        index = self._index_last_focus.get(self.current_tab_group, -1)
+        return max(-1, min(index, len(widgets) - 1))
     
     def _set_index_last_focus(self, value: int) -> None:
         """Set the index of the last focus widget for the current tab 
@@ -296,17 +290,17 @@ class MorphTabNavigationManagerBehavior(MorphKeyPressBehavior):
             'current_tab_group'])
     """Index of last focus widget.
 
-    Returns -1 if no widget in the current tab group has focus.
+    Uses the currently focused widget when available; otherwise uses the
+    last recorded index, clamped to the enabled widgets. Returns -1 if
+    no index has been recorded or the group has no enabled widgets.
     
     :attr:`index_last_focus` is a
     :class:`~kivy.properties.AliasProperty` and defaults to -1.
     """
 
     def _get_index_next_focus(self) -> int:
-        """Get the index of the next focus widget for the current tab 
-        group. If no widget has focus, it returns 0. If the last widget
-        has focus, it wraps around to 0."""
-        index = self._index_last_focus.get(self.current_tab_group, -1) + 1
+        """Return the index after the focused or last recorded widget."""
+        index = self.index_last_focus + 1
         if index >= len(self.tab_widgets):
             index = 0
         return index
@@ -319,8 +313,8 @@ class MorphTabNavigationManagerBehavior(MorphKeyPressBehavior):
             'current_tab_group'])
     """Index of next focus widget (read-only).
 
-    If no widget has focus, it returns 0. If the last widget has focus,
-    it wraps around to 0.
+    Returns 0 if no index has been recorded, or after the last enabled
+    widget.
 
     :attr:`index_next_focus` is a
     :class:`~kivy.properties.AliasProperty` and defaults to 0.
@@ -368,13 +362,15 @@ class MorphTabNavigationManagerBehavior(MorphKeyPressBehavior):
         if not self.tab_widgets:
             return
 
-        if self.index_last_focus >= 0:
-            last_widget = self.tab_widgets[self.index_last_focus]
+        last_index = self.index_last_focus
+        next_index = self.index_next_focus
+        if last_index >= 0:
+            last_widget = self.tab_widgets[last_index]
             last_widget.focus = False
             if hasattr(last_widget, 'picker_menu'):
                 last_widget.picker_menu.dismiss()
             
-        self.tab_widgets[self.index_next_focus].focus = True
+        self.tab_widgets[next_index].focus = True
 
 
 class MorphTabNavigableBehavior(EventDispatcher):

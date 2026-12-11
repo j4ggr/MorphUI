@@ -2025,8 +2025,7 @@ class TestMorphTabNavigationManagerBehavior:
         # Test when no widget has focus
         widget2.focus = False
         manager._index_last_focus = {}  # Clear cache
-        # When no widget has focus, returns max(-1, len-1) = max(-1, 1) = 1
-        assert manager.index_last_focus == 1
+        assert manager.index_last_focus == -1
 
     def test_index_next_focus(self):
         """Test index_next_focus property."""
@@ -2064,18 +2063,12 @@ class TestMorphTabNavigationManagerBehavior:
         
         manager._tab_widgets["form1"] = [widget1, widget2, widget3]
         
-        # First tab: index_last_focus will be max(-1, 2) = 2 initially
-        # So it will unfocus widget at index 2 and focus widget at index_next_focus
-        # index_next_focus when index_last_focus is 2 should be (2+1) % 3 = 0
         initial_index = manager.index_last_focus
-        assert initial_index == 2  # max(-1, len-1) = max(-1, 2) = 2
+        assert initial_index == -1
         initial_next = manager.index_next_focus
-        # index_next_focus = index + 1, if >= len, wraps to 0
-        # So 2 + 1 = 3, which is >= 3, so wraps to 0
         assert initial_next == 0
         
         manager.on_tab_release()
-        # Should unfocus widget3 (index 2) and focus widget1 (index 0)
         assert widget1.focus is True
         assert widget3.focus is False
         
@@ -2099,6 +2092,89 @@ class TestMorphTabNavigationManagerBehavior:
         
         manager.on_tab_release()
         assert widget1.focus is True
+
+    def test_tab_closes_focused_picker_and_preserves_focus_order(self):
+        manager = self.TestManager()
+
+        class TabWidget(MorphTabNavigableBehavior, Widget):
+            pass
+
+        widgets = [
+            TabWidget(tab_manager=manager, tab_group='form1')
+            for _ in range(3)]
+        picker = Mock()
+        widgets[0].picker_menu = picker
+        widgets[0].focus = True
+
+        assert manager.index_last_focus == 0
+        assert manager.index_next_focus == 1
+        manager.on_tab_release()
+        assert not widgets[0].focus
+        assert widgets[1].focus
+        assert manager.index_last_focus == 1
+        picker.dismiss.assert_called_once_with()
+
+        manager.on_tab_release()
+        assert not widgets[1].focus
+        assert widgets[2].focus
+        assert manager.index_last_focus == 2
+        manager.on_tab_release()
+        assert not widgets[2].focus
+        assert widgets[0].focus
+        assert manager.index_last_focus == 0
+
+    def test_focused_index_tracks_disabled_widgets(self):
+        manager = self.TestManager()
+
+        class TabWidget(MorphTabNavigableBehavior, Widget):
+            pass
+
+        widgets = [
+            TabWidget(tab_manager=manager, tab_group='form1')
+            for _ in range(3)]
+        widgets[1].focus = True
+        widgets[0].disabled = True
+
+        assert manager.index_last_focus == 0
+        assert manager.index_next_focus == 1
+        manager.on_tab_release()
+        assert not widgets[1].focus
+        assert widgets[2].focus
+
+    def test_tab_dismisses_open_date_picker(self):
+        from morphui.uix.pickers import MorphDockedDatePickerFieldOutlined
+
+        class TabDatePicker(
+                MorphTabNavigableBehavior, MorphDockedDatePickerFieldOutlined):
+            pass
+
+        class TabWidget(MorphTabNavigableBehavior, Widget):
+            pass
+
+        manager = self.TestManager()
+        picker = TabDatePicker(tab_manager=manager, tab_group='form1')
+        other = TabWidget(tab_manager=manager, tab_group='form1')
+        picker.picker_menu.scale_enabled = False
+        try:
+            picker.focus = True
+            assert picker.picker_menu.is_open
+            manager.on_tab_release()
+            assert not picker.picker_menu.is_open
+            assert not picker.focus
+            assert other.focus
+        finally:
+            picker.picker_menu.dismiss()
+
+    def test_out_of_range_last_index_is_clamped(self):
+        manager = self.TestManager()
+        manager.current_tab_group = 'form1'
+        manager._tab_widgets['form1'] = [Widget(), Widget()]
+        manager.index_last_focus = 5
+
+        assert manager.index_last_focus == 1
+        assert manager.index_next_focus == 0
+        manager.on_tab_release()
+        assert manager.tab_widgets[0].focus
 
     def test_on_tab_release_empty_widgets(self):
         """Test tab release when no widgets in group."""

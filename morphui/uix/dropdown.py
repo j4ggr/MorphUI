@@ -923,6 +923,15 @@ class MorphDropdownMultiselect(
         None,
         bind=['focus', 'selected_options'],
         cache=True)
+    """Indicates whether the dropdown filter field is engaged.
+
+    This property returns True if the dropdown filter field is either
+    focused or has any selected options. It is read-only and cannot be
+    set directly.
+
+    :attr:`engaged` is a :class:`~kivy.properties.AliasProperty` and
+    is bound to the `focus` and `selected_options` properties.
+    """
 
     _options_container: MorphStackLayout = ObjectProperty(None)
     """Internal container for selected option chips.
@@ -1086,8 +1095,18 @@ class MorphDropdownMultiselect(
         the text input is focused. It can be overridden to provide custom
         behavior when the user submits their input.
 
+        Notes
+        -----
+        The entered text is stripped of newline characters before being
+        added as a selected option. If the resulting text is empty, it
+        will not be added. A simple \n character occurs when the user 
+        selects a suggestion from the dropdown by pressing Enter.
         """
-        self.add_selected_option(self._text_input.text)
+        entered_text = self._text_input.text.strip('\n') # TODO: This is a workaround for handling the newline character added when selecting a suggestion from the dropdown.
+        if not entered_text:
+            return
+        
+        self.add_selected_option(entered_text)
 
     def on_item_release(
             self,
