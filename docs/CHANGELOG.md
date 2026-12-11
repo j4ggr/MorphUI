@@ -14,6 +14,21 @@ __Types of changes__:
 - _Fixed_ for any bug fixes.
 - _Security_ in case of vulnerabilities.
 
+## [0.20.0] - 2026-12-11
+
+### Added
+
+- Added Ctrl-click toggling to `MorphDropdownMultiselect`, updating selected chips immediately while keeping the menu open and preserving its scroll position.
+- Added checkmarks for selected dropdown options, restoring custom trailing icons when options are deselected.
+- Added left and right Ctrl and Shift key mappings to `MorphKeyPressBehavior`, with modifier state refreshed on key release.
+
+### Fixed
+
+- Fixed tab navigation skipping focused widgets or using invalid indices after widgets are disabled; preserve focus order and dismiss open picker menus when tabbing away.
+- Fixed multiselect dropdowns selecting the wrong option when a menu row is recycled before its delayed release callback.
+- Fixed selected-option checkmarks not refreshing consistently after selection changes or scrolling.
+- Fixed multiselect dropdown submission adding newline-only input as an option when a suggestion is selected with Enter.
+
 ## [0.19.0] - 2026-12-10
 
 ### Added

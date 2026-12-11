@@ -251,6 +251,23 @@ dropdown = MorphDropdownFilterField(
 )
 ```
 
+#### MorphDropdownMultiselect
+
+Display selected options as removable chips:
+
+```python
+from morphui.uix.dropdown import MorphDropdownMultiselectOutlined
+
+multiselect = MorphDropdownMultiselectOutlined(
+    heading_text='Select Fruit',
+    items=items,
+)
+```
+
+Click an option to select it and close the menu. Hold **Ctrl** while clicking to toggle options and keep the menu open at the current scroll position. Selections and checkmarks update immediately; Shift-click does not select a range.
+
+Read `multiselect.selected_options` for the current selection. Use `multiselect.clear()` to clear it, or `multiselect.select_all()` to select all options matching the current filter. See the [dropdown guide](docs/components/dropdown.md) for details.
+
 ### Layouts
 
 MorphUI provides themed versions of all standard Kivy layouts:
