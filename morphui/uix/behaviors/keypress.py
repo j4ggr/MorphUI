@@ -80,6 +80,10 @@ class MorphKeyPressBehavior(EventDispatcher):
         42: 'backspace',
         43: 'tab',
         44: 'space',
+        224: 'ctrl',
+        225: 'shift',
+        228: 'ctrl',
+        229: 'shift',
         79: 'arrow_right',
         80: 'arrow_left',
         81: 'arrow_down',
@@ -92,7 +96,7 @@ class MorphKeyPressBehavior(EventDispatcher):
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
-        for name in self.key_map.values():
+        for name in dict.fromkeys(self.key_map.values()):
             press_name = self._press_event_name(name)
             release_name = self._release_event_name(name)
             if not hasattr(self, press_name):
@@ -191,6 +195,7 @@ class MorphKeyPressBehavior(EventDispatcher):
         keycode : int
             The keycode of the released key.
         """
+        self.modifiers = list(Window.modifiers)
         if self._skip_keypress_event(keycode):
             return
         

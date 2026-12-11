@@ -1821,6 +1821,10 @@ class TestMorphKeyPressBehavior:
         assert 41 in widget.key_map  # escape
         assert 42 in widget.key_map  # backspace
         assert 43 in widget.key_map  # tab
+        assert widget.key_map[224] == 'ctrl'
+        assert widget.key_map[225] == 'shift'
+        assert widget.key_map[228] == 'ctrl'
+        assert widget.key_map[229] == 'shift'
         assert widget.key_map[40] == 'enter'
         assert widget.key_map[43] == 'tab'
 
@@ -1832,6 +1836,10 @@ class TestMorphKeyPressBehavior:
         assert hasattr(widget, 'on_enter_release')
         assert hasattr(widget, 'on_tab_press')
         assert hasattr(widget, 'on_tab_release')
+        assert hasattr(widget, 'on_ctrl_press')
+        assert hasattr(widget, 'on_ctrl_release')
+        assert hasattr(widget, 'on_shift_press')
+        assert hasattr(widget, 'on_shift_release')
 
     def test_key_press_event(self):
         """Test key press event handling."""
@@ -1854,6 +1862,16 @@ class TestMorphKeyPressBehavior:
         assert widget.keycode == 40
         assert widget.key_text is None
         assert widget.modifiers == ['shift']
+
+    def test_key_release_refreshes_modifiers(self):
+        widget = self.TestWidget()
+        widget.modifiers = ['shift']
+
+        with patch('morphui.uix.behaviors.keypress.Window') as window:
+            window.modifiers = ['ctrl']
+            widget.on_key_release(instance=self, keyboard=9, keycode=225)
+
+        assert widget.modifiers == ['ctrl']
 
     def test_key_release_event(self):
         """Test key release event handling."""

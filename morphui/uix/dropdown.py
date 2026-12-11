@@ -28,6 +28,8 @@ from textwrap import dedent
 from kivy.lang import Builder
 from kivy.clock import Clock
 from kivy.metrics import dp
+from kivy.input.motionevent import MotionEvent
+from kivy.uix.behaviors import FocusBehavior
 from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.properties import AliasProperty
@@ -771,6 +773,8 @@ class MorphDropdownMultiselect(
     A multiselect dropdown allows users to select multiple items from a
     dropdown list. Selected items are displayed as chips within the
     dropdown field.
+    A click selects an option and closes the menu. Ctrl-click toggles an
+    individual option immediately while keeping the menu open.
     
     This component combines various behaviors to provide a rich user
     experience, including theming, typography, and interaction layers. 
@@ -987,8 +991,28 @@ class MorphDropdownMultiselect(
             size=self._adjust_text_input_width,)
         self._text_input.bind(
             on_text_validate=self.on_enter_press,)
+        self.dropdown_menu.bind(on_touch_down=self._on_dropdown_touch_down)
+        self._option_trailing_icons: dict[str, dict[str, str | None]] = {}
         self._update_chips()
         self._adjust_text_input_width()
+
+    def _on_dropdown_touch_down(
+            self, menu: MorphDropdownMenu, touch: MotionEvent) -> None:
+        """Preserve focus for modified menu clicks before mouse-up."""
+        if not menu.collide_point(*touch.pos) or touch.is_mouse_scrolling:
+            return
+
+        modifiers = tuple(menu.dropdown_list.modifiers)
+        touch.ud[self] = modifiers
+        for row in menu.layout_manager.children:
+            if row.collide_point(*row.to_widget(*touch.pos)):
+                # The row may be recycled before its delayed release.
+                touch.ud[self, 'option'] = row.label_text
+                break
+        if 'ctrl' in modifiers:
+            # Item release is delayed until after Kivy's focus cleanup.
+            if touch not in FocusBehavior.ignored_touch:
+                FocusBehavior.ignored_touch.append(touch)
 
     def on_options_container_children(
             self, instance: MorphStackLayout, children: list[object]) -> None:
@@ -1003,6 +1027,7 @@ class MorphDropdownMultiselect(
 
         Notes
         -----
+        The selected options are synchronized immediately.
         The event is dispatched using `Clock.schedule_once` to ensure 
         that it is executed in the next frame, allowing the UI to update
         before the event is handled. This is important to allow the 
@@ -1011,7 +1036,8 @@ class MorphDropdownMultiselect(
         """
         if self._text_input not in children:
             return
-        
+
+        self._update_chips()
         Clock.schedule_once(lambda dt: self.dispatch('on_selection_change'))
 
     def on_selection_change(self, *args) -> None:
@@ -1023,6 +1049,7 @@ class MorphDropdownMultiselect(
         selection changes.
         """
         self._update_chips()
+        self._update_selection_indicators()
         self._adjust_text_input_width()
         self._update_layout()
 
@@ -1037,6 +1064,28 @@ class MorphDropdownMultiselect(
             (c for c in getattr(self._options_container, 'children', [])
             if isinstance(c, MorphInputChip)),
             key=lambda c: (c.top, -c.right))
+
+    def _update_selection_indicators(self) -> None:
+        """Show selected options with a trailing check icon."""
+        list_view = self.dropdown_menu.dropdown_list
+        selected_options = set(self.selected_options)
+        icon_properties = (
+            'normal_trailing_icon',
+            'focus_trailing_icon',
+            'active_trailing_icon',
+            'disabled_trailing_icon',)
+
+        for item in list_view._source_items:
+            option = item['label_text']
+            original_icons = self._option_trailing_icons.setdefault(
+                option,
+                {name: item.get(name, '') for name in icon_properties})
+            icon = 'check' if option in selected_options else None
+            for name in icon_properties:
+                item[name] = (
+                    icon if icon is not None else original_icons[name])
+
+        list_view.refresh_from_data()
         
     def _adjust_text_input_width(self, *args) -> None:
         """Adjust the width of the internal text input based on the 
@@ -1081,6 +1130,7 @@ class MorphDropdownMultiselect(
         self._options_container.clear_widgets()
         self._options_container.add_widget(self._text_input)
         self._update_chips()
+        self._update_selection_indicators()
 
     def select_all(self) -> None:
         """Select all available options in the dropdown."""
@@ -1125,7 +1175,27 @@ class MorphDropdownMultiselect(
         index : int
             The index of the released item in the dropdown list.
         """
-        self.add_selected_option(item.label_text)
+        option = item.label_text
+        modifiers = self.dropdown_menu.dropdown_list.modifiers
+        touch = getattr(item, 'last_touch', None)
+        if touch is not None:
+            modifiers = touch.ud.get(self, modifiers)
+            option = touch.ud.get((self, 'option'), option)
+
+        if 'ctrl' in modifiers and option in self.selected_options:
+            self._remove_selected_option(option)
+        else:
+            self.add_selected_option(option)
+        if 'ctrl' not in modifiers:
+            self.focus = False
+
+    def _remove_selected_option(self, option: str) -> None:
+        """Remove a selected option from the dropdown."""
+        chip = next(
+            (chip for chip in self._chips if chip.label_text == option),
+            None)
+        if chip is not None:
+            self._options_container.remove_widget(chip)
 
     def add_selected_option(self, option: str) -> None:
         """Add an option to the list of selected options.
