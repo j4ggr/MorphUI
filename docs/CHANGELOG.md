@@ -14,6 +14,15 @@ __Types of changes__:
 - _Fixed_ for any bug fixes.
 - _Security_ in case of vulnerabilities.
 
+## [0.20.1] - 2026-12-17
+
+### Fixed
+
+- Fixed `MorphScrollView` content not matching the viewport width while
+  horizontal scrolling is disabled. Full-width children now size correctly
+  after startup and later parent/sidebar resizing, while the child's original
+  `size_hint_x` is restored when horizontal scrolling is enabled.
+
 ## [0.20.0] - 2026-12-11
 
 ### Added
