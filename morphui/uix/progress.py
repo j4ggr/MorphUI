@@ -154,8 +154,10 @@ class _MorphProgressBase(
         config = self.default_config.copy() | kwargs
         super().__init__(**config)
         self.bind(
-            pos=self._refresh_canvas,
-            size=self._refresh_canvas,
+            x=self._schedule_canvas_refresh,
+            y=self._schedule_canvas_refresh,
+            width=self._schedule_canvas_refresh,
+            height=self._schedule_canvas_refresh,
             _display_value=self._refresh_canvas,
             thickness=self._refresh_canvas,
             indicator_color=self._refresh_canvas_color,
@@ -163,6 +165,7 @@ class _MorphProgressBase(
         if hasattr(self, '_wave_phase'):
             self.bind(_wave_phase=self._refresh_canvas)
         self._setup_canvas()
+        self._display_value = self.value
         self.redraw()
         self._initialized = True
 
@@ -175,6 +178,10 @@ class _MorphProgressBase(
         Must be implemented by subclasses.
         """
         raise NotImplementedError
+
+    def _schedule_canvas_refresh(self, *args) -> None:
+        """Redraw after Kivy finishes updating derived geometry."""
+        Clock.schedule_once(self._refresh_canvas, 0)
 
     def _refresh_canvas_color(self, *args) -> None:
         """Update canvas color instructions to reflect current color 

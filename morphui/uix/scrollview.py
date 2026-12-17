@@ -88,8 +88,42 @@ class MorphScrollView(
 
             if key not in self._content_size_hints:
                 self._content_size_hints[key] = child.size_hint_x
+            self._fit_child_width(child)
+
+    def _fit_child_width(self, child: Widget) -> None:
+        """Persist the viewport width against later child size updates."""
+        if self.do_scroll_x:
+            return
+        if child.size_hint_x is not None:
             child.size_hint_x = None
+        if child.width != self.width:
             child.width = self.width
+
+        child.unbind(
+            width=self._on_child_width,
+            size_hint_x=self._on_child_size_hint_x)
+        child.bind(
+            width=self._on_child_width,
+            size_hint_x=self._on_child_size_hint_x)
+
+    def _on_child_width(self, child: Widget, width: float) -> None:
+        """Reassert viewport width after a child auto-size calculation."""
+        if self.do_scroll_x or width == self.width:
+            return
+        child.width = self.width
+
+    def _on_child_size_hint_x(
+            self,
+            child: Widget,
+            size_hint_x: float | None) -> None:
+        """Reassert viewport sizing if auto-sizing resets the child hint."""
+        if self.do_scroll_x or size_hint_x is None:
+            return
+        key = id(child)
+        if key not in self._content_size_hints:
+            self._content_size_hints[key] = size_hint_x
+        child.size_hint_x = None
+        child.width = self.width
 
     def add_widget(
             self,

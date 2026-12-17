@@ -410,6 +410,7 @@ class MorphAutoSizingBehavior(EventDispatcher):
 
         if self.has_text_layout:
             self.bind(text=self._update_auto_sizing)
+            self.fbind('width', self._update_auto_sizing)
 
         if hasattr(self, 'minimum_width') and hasattr(self, 'minimum_height'):
             self.fbind('minimum_width', self._update_auto_sizing)
@@ -482,12 +483,16 @@ class MorphAutoSizingBehavior(EventDispatcher):
         prevents a previously set text_size from wrapping longer text
         before we have a chance to measure the natural width.
         """
+        text_width = None
+        if self.has_text_layout and not auto_width:
+            text_width = self.width
+
         self._auto_sizing_active = True
         try:
             width, height = self._original_size
 
             if (auto_width or auto_height) and self.has_text_layout:
-                self.text_size = (None, None)
+                self.text_size = (text_width, None)
                 self.texture_update()
 
             if auto_width:
@@ -515,6 +520,7 @@ class MorphAutoSizingBehavior(EventDispatcher):
                 self.size_hint_y = self._original_size_hint[1]
 
             if self.has_text_layout:
+                self.text_size = (text_width, None)
                 self.texture_update()
         finally:
             self._auto_sizing_active = False
