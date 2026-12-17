@@ -14,6 +14,17 @@ __Types of changes__:
 - _Fixed_ for any bug fixes.
 - _Security_ in case of vulnerabilities.
 
+## [0.20.2] - 2026-12-17
+
+### Fixed
+
+- Fixed `MorphScrollView` content width being overwritten by later child
+  auto-sizing or `size_hint_x` changes.
+- Fixed auto-height labels discarding their wrapping width and clipping the
+  first line of multiline content after parent width changes.
+- Fixed linear progress canvas points not following widget geometry updates;
+  non-zero initial values now render immediately as well.
+
 ## [0.20.1] - 2026-12-17
 
 ### Fixed
