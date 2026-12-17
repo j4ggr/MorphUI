@@ -1,5 +1,6 @@
 
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.widget import Widget
 
 from morphui.uix.behaviors import MorphDeclarativeBehavior
 
@@ -59,3 +60,42 @@ class MorphScrollView(
     The scroll view will allow the user to scroll through the content if 
     it exceeds the visible area.
     """
+
+    def __init__(self, *args, **kwargs) -> None:
+        self._content_size_hints: dict[int, float | None] = {}
+        super().__init__(*args, **kwargs)
+        self.bind(
+            children=self._sync_content_axis,
+            width=self._sync_content_axis,
+            do_scroll_x=self._sync_content_axis)
+        self._sync_content_axis()
+
+    def _sync_content_axis(self, *args) -> None:
+        """Fit content to the viewport while horizontal scrolling is off."""
+        children = tuple(self.children)
+        current_ids = {id(child) for child in children}
+        self._content_size_hints = {
+            key: value for key, value in self._content_size_hints.items()
+            if key in current_ids}
+
+        for child in children:
+            key = id(child)
+            if self.do_scroll_x:
+                original = self._content_size_hints.pop(key, None)
+                if original is not None:
+                    child.size_hint_x = original
+                continue
+
+            if key not in self._content_size_hints:
+                self._content_size_hints[key] = child.size_hint_x
+            child.size_hint_x = None
+            child.width = self.width
+
+    def add_widget(
+            self,
+            widget: Widget,
+            index: int = 0,
+            canvas: str | None = None) -> None:
+        """Add a child and immediately synchronize the viewport axis."""
+        super().add_widget(widget, index=index, canvas=canvas)
+        self._sync_content_axis()
