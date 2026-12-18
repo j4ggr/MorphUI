@@ -133,7 +133,8 @@ class MorphTextValidator(EventDispatcher):
         None,
         allownone=True,
         options=[
-            'email', 'phone', 'date', 'time', 'datetime', 'daterange', 
+            'email', 'phone', 'date', 'time', 'datetime', 'daterange',
+            'date_or_daterange',
             'numeric', 'alphanumeric'])
     """The type of validation to apply to the text.
 
@@ -152,6 +153,9 @@ class MorphTextValidator(EventDispatcher):
       supported date formats for each date, e.g.,
       'YYYY-MM-DD - YYYY-MM-DD'. For more information, see
       :meth:`is_valid_daterange`.
+    - 'date_or_daterange': Validates either a single date or a date
+      range. For more information, see
+      :meth:`is_valid_date_or_daterange`.
     - 'numeric': Validates that the text is a valid numeric value.
     - 'alphanumeric': Validates that the text contains only letters
       and numbers.
@@ -285,6 +289,10 @@ class MorphTextValidator(EventDispatcher):
             return False
         start_date, end_date = map(str.strip, text.split(' - ', 1))
         return self.is_valid_date(start_date) and self.is_valid_date(end_date)
+
+    def is_valid_date_or_daterange(self, text: str) -> bool:
+        """Check if the given text is either a valid date or date range."""
+        return self.is_valid_date(text) or self.is_valid_daterange(text)
 
     def is_valid_numeric(self, text: str) -> bool:
         """Check if the given text is a valid numeric value.

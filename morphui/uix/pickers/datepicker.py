@@ -301,11 +301,12 @@ class MorphDatePickerCalendarView(
     allowing date selection.
     """
 
-    kind: Literal['range', 'single'] = StringProperty('single')
+    kind: Literal['range', 'single', 'single-or-range'] = StringProperty(
+        'single')
     """The selection mode of the calendar view.
 
     This property defines whether the calendar allows single date
-    selection or range selection.
+    selection, range selection, or both.
 
     :attr:`kind` is a :class:`kivy.properties.StringProperty` and
     defaults to `'single'`.
@@ -425,6 +426,18 @@ class MorphDatePickerCalendarView(
             self.selected_dates = [dv] if active else []
             return
 
+        if self.kind == 'single-or-range':
+            dates = list(self.selected_dates)
+            if len(dates) == 2:
+                self.selected_dates = [dv]
+            elif not dates:
+                self.selected_dates = [dv]
+            elif active and dv != dates[0]:
+                self.selected_dates = sorted([dates[0], dv])
+            elif not active and dv == dates[0]:
+                self.selected_dates = []
+            return
+
         # range mode
         dates = list(self.selected_dates)
         if active:
@@ -465,16 +478,19 @@ class MorphDatePickerCalendarView(
             for btn in date_grid.children:
                 dv = btn.date_value
                 is_selected = dv is not None and dv in dates
-                is_start = (
+                show_range = (
                     self.kind == 'range'
+                    or (self.kind == 'single-or-range' and len(dates) == 2))
+                is_start = (
+                    show_range
                     and dv is not None
                     and dv == start)
                 is_end = (
-                    self.kind == 'range'
+                    show_range
                     and dv is not None
                     and dv == end)
                 is_in_range = (
-                    self.kind == 'range'
+                    show_range
                     and start is not None
                     and end is not None
                     and dv is not None
@@ -525,11 +541,12 @@ class MorphDockedDatePickerMenu(
     and defaults to current month.
     """
 
-    kind: Literal['range', 'single'] = StringProperty('single')
+    kind: Literal['range', 'single', 'single-or-range'] = StringProperty(
+        'single')
     """The selection mode of the date picker menu.
 
     This property defines whether the date picker allows single date
-    selection or range selection.
+    selection, range selection, or both.
 
     :attr:`kind` is a :class:`kivy.properties.StringProperty` and
     defaults to `'single'`.
@@ -819,6 +836,17 @@ class MorphDockedDatePickerField(MorphTextField):
     if __name__ == "__main__":
         MyApp().run()
     ```
+
+    Single date or range selection:
+    ```python
+    MorphDockedDatePickerField(
+        kind='single-or-range',
+        identity='date_picker_field')
+    ```
+
+    In this mode, one click selects a date, a second distinct click
+    creates a range, and a click after a range starts a new single-date
+    selection.
     """
 
     normal_trailing_icon: str = StringProperty('calendar')
@@ -858,11 +886,12 @@ class MorphDockedDatePickerField(MorphTextField):
     the initialization of the text field.
     """
 
-    kind: Literal['range', 'single'] = StringProperty('single')
+    kind: Literal['range', 'single', 'single-or-range'] = StringProperty(
+        'single')
     """The selection mode of the date picker menu.
 
     This property defines whether the date picker allows single date
-    selection or range selection.
+    selection, range selection, or both.
 
     :attr:`kind` is a :class:`kivy.properties.StringProperty` and
     defaults to `'single'`.
@@ -977,14 +1006,19 @@ class MorphDockedDatePickerField(MorphTextField):
     def _on_kind_changed(
             self,
             instance: 'MorphDockedDatePickerField',
-            kind: Literal['range', 'single']) -> None:
+            kind: Literal['range', 'single', 'single-or-range']) -> None:
         """Handle changes to the kind property.
 
         This method is called whenever the kind property changes.
         It updates the kind of the associated date picker menu.
         """
         self.picker_menu.kind = kind
-        self.validator = 'daterange' if kind == 'range' else 'date'
+        if kind == 'range':
+            self.validator = 'daterange'
+        elif kind == 'single-or-range':
+            self.validator = 'date_or_daterange'
+        else:
+            self.validator = 'date'
         self._update_format_error_texts()
 
     def _update_format_error_texts(self, *args) -> None:
@@ -1000,6 +1034,11 @@ class MorphDockedDatePickerField(MorphTextField):
         if self.kind == 'range':
             hint = f'{input_format}{self.range_sep}{input_format}'
             self.supporting_error_texts = {'daterange': hint}
+        elif self.kind == 'single-or-range':
+            hint = (
+                f'{input_format} or '
+                f'{input_format}{self.range_sep}{input_format}')
+            self.supporting_error_texts = {'date_or_daterange': hint}
         else:
             self.supporting_error_texts = {'date': input_format}
 
@@ -1055,7 +1094,8 @@ class MorphDockedDatePickerField(MorphTextField):
             return
 
         date_string = self._get_date_string(selected[0])
-        if len(selected) == 2 and self.kind == 'range':
+        if len(selected) == 2 and self.kind in (
+                'range', 'single-or-range'):
             date_string = self.range_sep.join((
                 date_string,
                 self._get_date_string(selected[1])))

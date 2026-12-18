@@ -333,3 +333,27 @@ def test_datepicker_clear_removes_text_and_selected_dates() -> None:
 
     assert field.text == ''
     assert field.calendar_view.selected_dates == []
+
+
+def test_datepicker_single_or_range_selection_resets_after_range() -> None:
+    field = MorphDockedDatePickerFieldOutlined(kind='single-or-range')
+    calendar = field.calendar_view
+    assert field.validator == 'date_or_daterange'
+
+    calendar._on_day_button_active(
+        SimpleNamespace(date_value=date(2026, 12, 9)), True)
+    assert calendar.selected_dates == [date(2026, 12, 9)]
+    assert field.text == '09.12.2026'
+    assert field.validate(field.text)
+
+    calendar._on_day_button_active(
+        SimpleNamespace(date_value=date(2026, 12, 12)), True)
+    assert calendar.selected_dates == [
+        date(2026, 12, 9), date(2026, 12, 12)]
+    assert field.text == '09.12.2026 - 12.12.2026'
+    assert field.validate(field.text)
+
+    calendar._on_day_button_active(
+        SimpleNamespace(date_value=date(2026, 12, 15)), True)
+    assert calendar.selected_dates == [date(2026, 12, 15)]
+    assert field.text == '15.12.2026'

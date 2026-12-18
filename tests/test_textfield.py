@@ -350,6 +350,16 @@ def test_validate_daterange_validator(validator):
     assert validator.error
 
 
+def test_validate_date_or_daterange_validator(validator):
+    """The mixed-mode validator accepts either one date or a date range."""
+    validator.validator = 'date_or_daterange'
+
+    assert validator.validate('2023/01/01')
+    assert validator.validate('2023/01/01 - 2023/12/31')
+    assert not validator.validate('2023/01/01-2023/12/31')
+    assert validator.error
+
+
 def test_validate_unsupported_validator(validator):
     """Test validation with unsupported validator type."""
     # Since OptionProperty restricts values, this tests valid validators
