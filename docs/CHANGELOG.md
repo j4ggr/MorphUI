@@ -14,6 +14,13 @@ __Types of changes__:
 - _Fixed_ for any bug fixes.
 - _Security_ in case of vulnerabilities.
 
+## [0.21.0] - 2026-12-18
+
+### Added
+
+- Added `kind='single-or-range'` to docked date picker fields, allowing
+  one date or a date range in the same field.
+
 ## [0.20.2] - 2026-12-17
 
 ### Fixed
