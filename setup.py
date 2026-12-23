@@ -2,20 +2,18 @@
 Setup configuration for MorphUI
 """
 
+import tomllib
+from pathlib import Path
+
 from setuptools import setup, find_packages
 
-with open("README.md", "r", encoding="utf-8") as fh:
-    long_description = fh.read()
-
-with open("morphui/__init__.py", "r") as f:
-    for line in f:
-        if line.startswith("__version__"):
-            version = line.split("=")[1].strip().strip('"').strip("'")
-            break
+root = Path(__file__).resolve().parent
+project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+long_description = (root / "README.md").read_text(encoding="utf-8")
 
 setup(
     name="morphui",
-    version=version,
+    version=project["version"],
     author="j4ggr",
     author_email="",
     description="A creative and flexible UI extension for Kivy",
@@ -33,15 +31,10 @@ setup(
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Topic :: Software Development :: User Interfaces",
     ],
-    python_requires=">=3.13",
-    install_requires=[
-        "kivy>=2.3.1",
-        "material-color-utilities>=0.2.6",
-    ],
+    python_requires=project["requires-python"],
+    install_requires=project["dependencies"],
     extras_require={
-        "visualization": [
-            "matplotlib>=3.10.7",
-        ],
+        **project["optional-dependencies"],
         "dev": [
             "pytest>=6.0",
             "pytest-cov",

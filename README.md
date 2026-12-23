@@ -333,6 +333,8 @@ MorphChart automatically includes:
 
 - Zoom and pan controls
 - Home/back/forward navigation
+- A coordinate locator for the cursor and [Hover Details](docs/visualization/plotting.md#hover-details)
+  for nearby data samples, bar segments, and registered boxplot summaries
 - Save figure option
 - Automatic theme-aware styling
 

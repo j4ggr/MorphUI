@@ -14,6 +14,22 @@ __Types of changes__:
 - _Fixed_ for any bug fixes.
 - _Security_ in case of vulnerabilities.
 
+## [0.22.0] - 2026-12-23
+
+### Added
+
+- Added [Hover Details](visualization/plotting.md#hover-details) as a separate
+  chart toolbar tool. It shows nearby line and scatter samples, individual
+  stacked bar segments, and summaries for registered boxplots. Tooltips use
+  axis labels, can hide either coordinate, and can display custom fields.
+
+### Fixed
+
+- Fixed chart texture uploads to use the renderer's pixel dimensions and RGBA
+  format.
+- Fixed package metadata so `pip install "morphui[visualization]"` installs
+  Matplotlib.
+
 ## [0.21.0] - 2026-12-18
 
 ### Added
