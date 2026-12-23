@@ -1,10 +1,12 @@
 import weakref
 
+from collections.abc import Mapping, Sequence
 from typing import Any
 from typing import Self
 from typing import Literal
 from numpy.typing import ArrayLike
 
+from matplotlib.artist import Artist
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.backend_bases import MouseEvent
@@ -30,8 +32,10 @@ from kivy.core.window.window_sdl2 import WindowSDL
 from morphui.uix.behaviors import MorphThemeBehavior
 from morphui.uix.behaviors import MorphSurfaceLayerBehavior
 from morphui.uix.behaviors import MorphIdentificationBehavior
+from morphui.uix.label import MorphLabel
 
 from .backend import FigureCanvas
+from .hover import HoverBox, HoverData, hover_boxes, hover_rows, nearest_target
 
 
 __all__ = [
@@ -154,6 +158,21 @@ class MorphPlotWidget(
     show_info: bool = BooleanProperty(False)
     """Flag to show the info label"""
 
+    show_hover: bool = BooleanProperty(False)
+    """Enable the data tooltip independently of the coordinate locator."""
+
+    hover_show_x: bool = BooleanProperty(True)
+    """Include the selected x value in the data tooltip."""
+
+    hover_show_y: bool = BooleanProperty(True)
+    """Include the selected y value in the data tooltip."""
+
+    hover_data: HoverData | None = ObjectProperty(None, allownone=True)
+    """Optional callback receiving the selected artist and its zero-based data index."""
+
+    hover_radius: float = dp(12)
+    """Maximum distance from the cursor to a target, in display pixels."""
+
     _rubberband_color_instruction: Color
     """Kivy Color instruction for the rubberband area color."""
 
@@ -175,6 +194,8 @@ class MorphPlotWidget(
     """Default configuration for the plot widget."""
 
     def __init__(self, *args, **kwargs) -> None:
+        self._hover_boxes: dict[Artist, HoverBox] = {}
+        self._hover_anchor: tuple[float, float] | None = None
         config = self.default_config.copy() | kwargs
         super().__init__(*args, **config)
         
@@ -202,19 +223,38 @@ class MorphPlotWidget(
                 width=1,
                 dash_offset=4,
                 dash_length=6)
-        
+
+        self._hover_label = MorphLabel(
+            theme_style='surface_container_highest',
+            radius=dp(6),
+            size_hint=(None, None),
+            opacity=0)
+        self.add_widget(self._hover_label)
+        self._hover_label.bind(size=self._position_hover_label)
+        with self.canvas.after:
+            self._hover_color = Color(rgba=(0, 0, 0, 0))
+            self._hover_leader = Line(width=dp(1))
+            self._hover_marker = Line(width=dp(1))
+
         EventLoop.window.bind( # type: ignore
-            mouse_pos=self.on_mouse_move)
+            mouse_pos=self.on_mouse_move,
+            on_cursor_leave=self._clear_hover)
         
         self.bind(
             size=self._update_figure_size,
             pos=self._update_surface_layer,
             texture=self._update_surface_layer,
+            parent=self._clear_hover,
+            show_hover=self._clear_hover,
+            hover_show_x=self._clear_hover,
+            hover_show_y=self._clear_hover,
+            hover_data=self._clear_hover,
             rubberband_pos=self._update_rubberband_area,
             rubberband_size=self._update_rubberband_area,
             rubberband_corners=self._update_rubberband_edge,
             rubberband_color=self._update_rubberband_colors,
             rubberband_edge_color=self._update_rubberband_colors,)
+        self.bind(pos=self._clear_hover)
        
         self._update_figure_size(self, self.size)
         self._update_surface_layer(self, self.texture)
@@ -338,6 +378,7 @@ class MorphPlotWidget(
             return
         
         self.is_pressed = True
+        self._clear_hover()
         self.figure_canvas.button_press_event(
             *self.touch_to_figure_canvas(touch),
             button=self._button_(touch),
@@ -356,8 +397,7 @@ class MorphPlotWidget(
     def on_touch_up(self, touch: MotionEvent) -> None:
         """Callback function, called on mouse button release or touch up
         event."""
-        # self.reset_rubberband()
-        if not self.collide_point(touch.x, touch.y):
+        if not self.is_pressed and not self.collide_point(touch.x, touch.y):
             return
         
         if self.figure_canvas is None:
@@ -373,10 +413,11 @@ class MorphPlotWidget(
             self, window: WindowSDL, mouse_pos: tuple[float, float]) -> None:
         """Callback function, called on mouse movement event"""
         if any((
-                not self.collide_point(*mouse_pos),
+                not self.collide_point(*self.to_widget(*mouse_pos)),
                 self.is_pressed,
                 self.figure_canvas is None)):
             self.clear_toolbar_info()
+            self._clear_hover()
             self.inaxes = None
             return
 
@@ -386,19 +427,87 @@ class MorphPlotWidget(
             *transformed_pos,
             gui_event = None)
         self.adjust_toolbar_info_pos(self.to_widget(*mouse_pos))
+        self._update_hover(transformed_pos)
+
+    def register_hover_boxplot(
+            self,
+            artists: Mapping[str, Sequence[Artist]],
+            *,
+            orientation: Literal['vertical', 'horizontal'] = 'vertical') -> None:
+        """Group the artists returned by ``Axes.boxplot`` or ``Axes.bxp``.
+
+        Register after setting the figure. Pass the same orientation as the
+        boxplot. The hover callback receives the box artist (or median line
+        when boxes are disabled) and the box index.
+        """
+        if orientation not in ('vertical', 'horizontal'):
+            raise ValueError(f'Unsupported boxplot orientation: {orientation!r}')
+        boxes = hover_boxes(artists, horizontal=orientation == 'horizontal')
+        if self.figure is None or any(box.median.axes not in self.figure.axes for box in boxes):
+            raise ValueError('Register boxplot artists after setting their figure on the plot')
+        self._hover_boxes.update((box.artist, box) for box in boxes)
+
+    def _update_hover(self, position: tuple[float, float]) -> None:
+        axes = self.inaxes
+        if (not self.show_hover or axes is None or self.get_root_window() is None
+                or self.figure_canvas.widgetlock.locked()):
+            self._clear_hover()
+            return
+        target = nearest_target(axes, position, self.hover_radius, self._hover_boxes.values())
+        if target is None:
+            self._clear_hover()
+            return
+        rows = hover_rows(axes, target, self.hover_show_x, self.hover_show_y, self.hover_data)
+        if not rows:
+            self._clear_hover()
+            return
+        x, y = target.anchor
+        self._hover_anchor = self.figure_canvas_to_widget(float(x), float(y))
+        self._hover_label.text = '\n'.join(f'{key}: {value}' for key, value in rows)
+        self._hover_label.opacity = 1
+        self._position_hover_label()
+
+    def _position_hover_label(self, *args) -> None:
+        if self._hover_anchor is None:
+            return
+        x, y = self._hover_anchor
+        label = self._hover_label
+        gap = dp(10)
+        left, bottom = x + gap, y + gap
+        if left + label.width > self.right:
+            left = x - gap - label.width
+        if bottom + label.height > self.top:
+            bottom = y - gap - label.height
+        label.pos = (max(self.x, min(left, self.right - label.width)),
+                     max(self.y, min(bottom, self.top - label.height)))
+        self._hover_color.rgba = label.color
+        self._hover_leader.points = (x, y, min(max(x, label.x), label.right),
+                                     min(max(y, label.y), label.top))
+        self._hover_marker.circle = (x, y, dp(3))
+
+    def _clear_hover(self, *args) -> None:
+        if self._hover_anchor is not None:
+            self._hover_anchor = None
+            self._hover_label.opacity = 0
+            self._hover_color.a = 0
 
     def on_figure(self, caller: Self, figure: Figure) -> None:
         """Callback function, called when `figure` attribute changes."""
+        self._clear_hover()
+        self._hover_boxes.clear()
         self.figure_canvas = FigureCanvas(figure, plot_widget=self)
         self.texture = Texture.create(size=self.size,)
         self._update_figure_size(self, self.size)
 
     def _update_figure_size(self, caller: Self, size: list[float]) -> None:
         """Creat a new, correctly sized bitmap"""
+        self._clear_hover()
         if self.figure is None or size[0] <= 1 or size[1] <= 1:
             return
-        
-        fig_size = (size[0] / self.figure.dpi, size[1] / self.figure.dpi)
+
+        width = max(1, int(round(size[0])))
+        height = max(1, int(round(size[1])))
+        fig_size = (width / self.figure.dpi, height / self.figure.dpi)
         self.figure.set_size_inches(*fig_size, forward=True)
         self.figure_canvas.resize_event()
         self.figure_canvas.draw()
@@ -538,10 +647,14 @@ class MorphPlotWidget(
 
     def _draw_bitmap_(self, renderer: RendererAgg) -> None:
         """Draw the bitmap from the given renderer into the texture."""
-        self.texture = Texture.create(size=self.size,)
+        width = max(1, int(renderer.width))
+        height = max(1, int(renderer.height))
+        self.texture = Texture.create(
+            size=(width, height),
+            colorfmt='rgba')
         self.texture.blit_buffer(
-            renderer.tostring_argb(),
-            colorfmt='argb',
+            renderer.buffer_rgba().tobytes(),
+            colorfmt='rgba',
             bufferfmt='ubyte')
     
     def _button_(

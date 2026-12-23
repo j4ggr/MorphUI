@@ -175,6 +175,10 @@ class MorphChartToolbar(
                     icon='map-marker-radius-outline',
                     on_release=self.show_coordinates,),
                 MorphChartNavigationToggleButton(
+                    identity='chart_toolbar_hover_button',
+                    group='chart_toolbar_navigation_tools',
+                    icon='tooltip',),
+                MorphChartNavigationToggleButton(
                     identity='chart_toolbar_pan_button',
                     group='chart_toolbar_navigation_tools',
                     icon='arrow-all',),
@@ -220,6 +224,21 @@ class MorphChartToolbar(
         self.plot_widget.bind(figure_canvas=self._figure_canvas_updated_)
         self.menu.identities.chart_toolbar_coordinate_button.bind(
             active=plot_widget.setter('show_info'))
+        hover_button = self.menu.identities.get('chart_toolbar_hover_button')
+        if hover_button is not None:
+            hover_button.bind(active=self._toggle_hover)
+            plot_widget.bind(show_hover=hover_button.setter('active'))
+            hover_button.active = plot_widget.show_hover
+
+    def _toggle_hover(self, button: MorphChartNavigationToggleButton, active: bool) -> None:
+        if active:
+            self._update_navigation_mode_()
+            for identity in ('chart_toolbar_coordinate_button',
+                             'chart_toolbar_pan_button', 'chart_toolbar_zoom_button'):
+                other = self.menu.identities.get(identity)
+                if other is not None:
+                    other.active = False
+        self.plot_widget.show_hover = active
 
     def _figure_canvas_updated_(
             self,
